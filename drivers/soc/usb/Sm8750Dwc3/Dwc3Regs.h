@@ -50,7 +50,29 @@ constexpr uint32_t dstsLinkState(uint32_t v) { return (v >> 18) & 0xfu; }
 constexpr uint32_t DEVTEN_DISCONN = 1u << 0, DEVTEN_USBRST = 1u << 1, DEVTEN_CONNECTDONE = 1u << 2, DEVTEN_ULSTCNG = 1u << 3,
                    DEVTEN_ERRTICERR = 1u << 9;
 // DSTS.CONNECTSPD values
-constexpr uint32_t SPEED_HS = 0, SPEED_FS_30_60 = 1, SPEED_LS = 2, SPEED_FS_48 = 3, SPEED_SS = 4;
+constexpr uint32_t SPEED_HS = 0, SPEED_FS_30_60 = 1, SPEED_LS = 2, SPEED_FS_48 = 3, SPEED_SS = 4, SPEED_SSP = 5;
+
+// Same-board Linux e8702034 core.h: DSTS.CONNECTSPD, CONNLANES (DWC_usb32 only),
+// and gadget.c:dwc3_gadget_conndone_interrupt. A report is not an enabled speed.
+struct ReportedLink { const char *name; uint64_t bps; };
+constexpr ReportedLink reportedLink(uint32_t dsts, uint32_t snpsid)
+{
+  const uint32_t speed = dsts & DSTS_CONNECTSPD_MASK;
+  if (speed == SPEED_HS) return {"high speed", 480000000};
+  if (speed == SPEED_FS_30_60 || speed == SPEED_FS_48) return {"full speed", 12000000};
+  if (speed == SPEED_LS) return {"low speed", 1500000};
+  const uint32_t ip = snpsid >> 16;
+  if (ip != 0x5533 && ip != 0x3331 && ip != 0x3332) return {"unknown", 0};
+  const uint32_t lanes = ip == 0x3332 ? ((dsts >> 30) & 3u) + 1 : 1;
+  if (lanes > 2) return {"unknown", 0};
+  if (speed == SPEED_SS)
+    return lanes == 1 ? ReportedLink{"super speed Gen1x1", 5000000000ull}
+                      : ReportedLink{"super speed Gen1x2", 10000000000ull};
+  if (speed == SPEED_SSP && ip != 0x5533)
+    return lanes == 1 ? ReportedLink{"super speed plus Gen2x1", 10000000000ull}
+                      : ReportedLink{"super speed plus Gen2x2", 20000000000ull};
+  return {"unknown", 0};
+}
 
 // DEPCMD
 constexpr uint32_t DEPCMD_CMDACT = 1u << 10, DEPCMD_CMDIOC = 1u << 8, DEPCMD_FORCERM = 1u << 11;

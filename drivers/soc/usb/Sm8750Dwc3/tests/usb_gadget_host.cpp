@@ -183,8 +183,17 @@ struct FakeHal {
     ++overrideWrites;
     return true;
   }
+  std::string connectNote;
   void note(const char *fmt, ...)
   {
+    if (std::strncmp(fmt, "connected:", 10) == 0) {
+      char message[192];
+      va_list args;
+      va_start(args, fmt);
+      std::vsnprintf(message, sizeof(message), fmt, args);
+      va_end(args);
+      connectNote = message;
+    }
     if (quiet) return;
     va_list ap;
     va_start(ap, fmt);
@@ -1654,9 +1663,45 @@ static void acmRxScenarios(bool quiet)
   std::printf("ACM RX: exact 512 B HS and 64 B FS writes without ZLP, multi-packet stream, full-ring backpressure and re-arm\n");
 }
 
+// The log is derived from a real CONNECT_DONE dispatch in the host model.
+// 0x33313130 is the SM8750 DWC_usb31 IP ID; other inputs are synthetic.
+static void reportedLinkPath()
+{
+  struct Case { uint32_t ip, dsts; const char *expected; };
+  const Case cases[] = {
+      {0, 0, "high speed (DSTS 00000000, speed code 0, controller-reported 480000000 bps)"},
+      {0, 1, "full speed (DSTS 00000001, speed code 1, controller-reported 12000000 bps)"},
+      {0, 2, "low speed (DSTS 00000002, speed code 2, controller-reported 1500000 bps)"},
+      {0x33313130, 4, "super speed Gen1x1 (DSTS 00000004, speed code 4, controller-reported 5000000000 bps)"},
+      {0x33313130, 5, "super speed plus Gen2x1 (DSTS 00000005, speed code 5, controller-reported 10000000000 bps)"},
+      {0x33313130, 0x40000005, "super speed plus Gen2x1 (DSTS 40000005, speed code 5, controller-reported 10000000000 bps)"},
+      {0x33323130, 0x40000004, "super speed Gen1x2 (DSTS 40000004, speed code 4, controller-reported 10000000000 bps)"},
+      {0x33323130, 0x40000005, "super speed plus Gen2x2 (DSTS 40000005, speed code 5, controller-reported 20000000000 bps)"},
+      {0x33323130, 0x80000005, "unknown (DSTS 80000005, speed code 5, controller-reported 0 bps)"},
+      {0x55330000, 5, "unknown (DSTS 00000005, speed code 5, controller-reported 0 bps)"},
+      {0, 5, "unknown (DSTS 00000005, speed code 5, controller-reported 0 bps)"},
+      {0x33313130, 7, "unknown (DSTS 00000007, speed code 7, controller-reported 0 bps)"},
+  };
+  for (const auto &c : cases) {
+    FakeHal h;
+    G g;
+    g.bind(&h, 2, kProduct, 0, true);
+    h.regs[DSTS] = DSTS_DEVCTRLHLT;
+    CHECK(g.init() && g.run(10));
+    h.regs[GSNPSID] = c.ip;
+    h.regs[DSTS] = c.dsts;
+    h.devEvent(DEVT_CONNECT_DONE);
+    step(g);
+    CHECK(g.stats.speed == (c.dsts & 7));
+    CHECK(h.connectNote == std::string("connected: ") + c.expected);
+    CHECK((h.regs[DCFG] & DCFG_DEVSPD_MASK) == DCFG_SPEED_HS);
+  }
+}
+
 int main(int argc, char **argv)
 {
   (void)argv;
+  reportedLinkPath();
   tickDeadlines();
   hostRoleRefused();
   sleepCycle(argc < 2);

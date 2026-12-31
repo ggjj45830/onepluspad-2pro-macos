@@ -780,11 +780,13 @@ private:
       break;
     case DEVT_CONNECT_DONE: {
       ++stats.connects;
-      const uint32_t speed = h->rd(DSTS) & DSTS_CONNECTSPD_MASK;
+      const uint32_t dsts = h->rd(DSTS), speed = dsts & DSTS_CONNECTSPD_MASK;
       stats.speed = uint8_t(speed);
       highSpeed = speed == SPEED_HS;
       ep0Mps = speed == SPEED_SS ? 512 : 64;
-      h->note("connected: %s", speed == SPEED_HS ? "high speed" : speed == SPEED_SS ? "super speed" : "full speed");
+      const auto report = reportedLink(dsts, (speed == SPEED_SS || speed == SPEED_SSP) ? h->rd(GSNPSID) : 0);
+      h->note("connected: %s (DSTS %08x, speed code %u, controller-reported %llu bps)", report.name, dsts, speed,
+              (unsigned long long)report.bps);
       configureEp(0, EP_CONTROL, ep0Mps, DEPCFG_ACTION_MODIFY, 0);
       configureEp(1, EP_CONTROL, ep0Mps, DEPCFG_ACTION_MODIFY, 0);
       if (!ep[0].busy && !ep[1].busy) armSetup();
