@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UniXNU 星空主题 · 独立视觉预览</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px system-ui,sans-serif;background:#080b19;color:#edf2ff}
+body{display:grid;place-items:center;min-height:100dvh;padding:24px;gap:18px}
+main{width:min(100%,1120px);aspect-ratio:7/5;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:24px;background:#07091e;isolation:isolate;box-shadow:0 24px 80px #0009}
+#background{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 66% 83%,#1a3e8c 0,transparent 44%),radial-gradient(ellipse at 12% 85%,#421a8a 0,transparent 38%),linear-gradient(140deg,#050614,#0e1235 60%,#080c26);background-size:cover;background-position:center}
+#background:after{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 12% 15%,#dbe4ff 70%,transparent),radial-gradient(1px 1px at 74% 34%,#dbe4ff 70%,transparent);background-size:91px 107px,139px 153px;opacity:.6}
+.ribbon{position:absolute;width:130%;height:22%;bottom:18%;left:-15%;border-top:2px solid #7d8fff;box-shadow:0 -5px 30px #5b58ff88,inset 0 6px 24px #477bff44;border-radius:50%;transform:rotate(-6deg);z-index:-1}
+main.custom .ribbon,main.black .ribbon,main.custom #background:after,main.black #background:after{display:none}
+main.black #background{background:#000}
+main.custom #background:before{content:"";position:absolute;inset:0;background:#0004}
+header{text-align:center;position:absolute;top:11%}h1{margin:0;font-weight:500;font-size:clamp(25px,5vw,58px);letter-spacing:.01em}header p{letter-spacing:.26em;opacity:.75;margin:.3em 0;font-size:clamp(9px,1.6vw,19px)}
+nav{display:flex;width:76%;gap:3%;justify-content:center;align-items:center}
+button.entry{appearance:none;flex:1;aspect-ratio:1;border:1px solid #adbfff30;border-radius:14%;background:#111a36a0;color:#edf2ff;display:grid;place-content:center;justify-items:center;gap:10%;font:500 clamp(10px,2.2vw,26px) system-ui;cursor:pointer;transition:background .15s;min-width:0}
+button.entry:focus-visible{outline:3px solid white;outline-offset:4px}
+button.entry[aria-pressed=true]{border:2px solid #b4d9ff;background:#273659b8;box-shadow:0 0 28px #426dffab,inset 0 0 22px #7a8fff38}
+.entry svg{width:clamp(32px,9vw,105px);height:auto;color:#e0e7ff}
+footer{position:absolute;bottom:7%;width:40%;text-align:center;font-size:clamp(9px,1.6vw,16px);color:#dddff2}
+progress{width:100%;height:10px;accent-color:#7dbbff}footer p{margin:8px 0 0}
+.controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;color:#c2c9df;font-size:14px}.controls button,.controls label{background:#252d47;color:#e8eeff;padding:9px 14px;border:1px solid #526182;border-radius:9px;cursor:pointer}.controls input{max-width:220px}
+.note{font-size:12px;color:#9faac6;text-align:center}
+</style>
+<main id="screen" aria-label="启动菜单视觉模型">
+<div id="background"></div><div class="ribbon"></div>
+<header><h1>UniXNU</h1><p>Startup Manager</p></header>
+<nav aria-label="系统选项预览">
+<button class="entry" data-name="macOS" aria-pressed="true"><svg viewBox="0 0 100 100" fill="none"><rect x="8" y="15" width="84" height="57" rx="6" stroke="currentColor" stroke-width="5"/><rect x="8" y="60" width="84" height="12" fill="currentColor"/><path d="M44 72h12l3 15h10v4H31v-4h10z" fill="currentColor"/></svg><span>macOS</span></button>
+<button class="entry" data-name="Android" aria-pressed="false"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M24 44a26 26 0 0 1 52 0zM24 48h52v27a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8z"/><rect x="13" y="48" width="8" height="26" rx="4"/><rect x="79" y="48" width="8" height="26" rx="4"/><rect x="35" y="76" width="10" height="20" rx="5"/><rect x="55" y="76" width="10" height="20" rx="5"/><path d="m32 20 8 11m28-11-8 11" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="35" r="3" fill="#141b37"/><circle cx="60" cy="35" r="3" fill="#141b37"/></svg><span>Android</span></button>
+<button class="entry" data-name="Ubuntu" aria-pressed="false"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="29" stroke="currentColor" stroke-width="10" stroke-dasharray="46 15"/><g fill="currentColor"><circle cx="86" cy="49" r="8"/><circle cx="32" cy="81" r="8"/><circle cx="32" cy="19" r="8"/></g></svg><span>Ubuntu</span></button>
+</nav>
+<footer><progress id="bar" value="15" max="15"></progress><p id="status">Starting macOS in 15 seconds</p></footer>
+</main>
+<div class="controls"><button id="stars">星空背景</button><button id="black">纯黑背景</button><label>自选背景图 <input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="reset">重置倒计时</button></div>
+<div class="note">独立视觉预览，仅模拟选中状态和倒计时，不启动系统、不写入引导文件。背景图片只在当前浏览器内使用。</div>
+<script>
+const screen=document.getElementById('screen'),bg=document.getElementById('background'),buttons=[...document.querySelectorAll('.entry')],status=document.getElementById('status'),bar=document.getElementById('bar');let index=0,remaining=15,url=null;
+function show(){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));bar.value=remaining;status.textContent=remaining?'Starting '+buttons[index].dataset.name+' in '+remaining+' seconds':'Preview complete · '+buttons[index].dataset.name}
+function select(i){index=(i+buttons.length)%buttons.length;remaining=15;show()}
+function reset(){remaining=15;show()}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+document.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));}});
+setInterval(()=>{if(remaining>0){remaining--;show()}},1000);
+function theme(t){if(url){URL.revokeObjectURL(url);url=null}bg.style.backgroundImage='';screen.className=t}
+document.getElementById('stars').onclick=()=>theme('');document.getElementById('black').onclick=()=>theme('black');document.getElementById('reset').onclick=reset;
+document.getElementById('image').onchange=e=>{const f=e.target.files?.[0];if(!f||!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>20*1024*1024)return;theme('custom');url=URL.createObjectURL(f);bg.style.backgroundImage='url("'+url+'")'};
+show();
+</script></html>
