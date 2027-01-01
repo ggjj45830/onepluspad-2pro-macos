@@ -10,9 +10,6 @@ jobs:
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy:
-      matrix:
-        layout: [macos, android-macos]
     steps:
       - uses: actions/checkout@v4
 
@@ -25,12 +22,12 @@ jobs:
           ERHAI_PULL_IMAGE: '1'
         run: |
           mkdir -p inputs build
-          python3 tools/build firmware --esp --layout ${{ matrix.layout }} --inputs inputs --output build
+          python3 tools/build firmware --esp --inputs inputs --output build
 
       - name: Upload UniXNU.efi
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.layout }}
+          name: firmware-esp
           path: |
             build/UniXNU.efi
             build/Ext4Dxe.efi
