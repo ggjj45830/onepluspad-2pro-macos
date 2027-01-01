@@ -2,6 +2,9 @@ name: firmware-theme
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - theme/picker-background
 
 permissions:
   contents: read
