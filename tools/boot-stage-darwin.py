@@ -185,6 +185,8 @@ def main():
     else:
         shutil.copyfile(bm_src / "NoTouch.c", unixnu_lib / "ErhaiTouch.c")
     shutil.copyfile(bm_src / "PickerLogic.h", unixnu_lib / "PickerLogic.h")
+    shutil.copyfile(bm_src / "PickerCanvas.h", unixnu_lib / "PickerCanvas.h")
+    shutil.copyfile(bm_src / "PickerBmp.h", unixnu_lib / "PickerBmp.h")
     shutil.copyfile(bm_src / "UiPicker.c", unixnu_lib / "UiPicker.c")
     shutil.copyfile(bm_src / "generated/PickerAssets.h", unixnu_lib / "PickerAssets.h")
     shutil.copyfile(repo / "firmware/diagnostic/Checkpoint.h", unixnu_lib / "Checkpoint.h")

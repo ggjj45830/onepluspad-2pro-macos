@@ -1232,11 +1232,13 @@ run = "python3 boot/menu/test_config.py"
 
 [[test]]
 name = "boot-manager"
-paths = ["firmware/boot-manager/", "boot/stage0/handoff.h", "boot/guard/", "tools/gen-picker-assets.py", "tools/boot-stage-darwin.py",
+paths = ["firmware/boot-manager/", "boot/stage0/handoff.h", "boot/guard/", "tools/gen-picker-assets.py", "tools/make-picker-background.py", "tools/boot-stage-darwin.py",
          "boards/erhai/board.toml", "drivers/board/erhai/touch/", "drivers/common/touch/"]
 run = '''
 cc -std=c11 -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all firmware/boot-manager/tests/test_boot_manager.c -o "$OUT/t"
 "$OUT/t"
+cc -std=c11 -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all firmware/boot-manager/tests/test_picker_canvas.c -o "$OUT/canvas"
+"$OUT/canvas"
 python3 firmware/boot-manager/tests/test_menu_watchdog.py
 python3 - "$OUT" <<'PY'
 import runpy, sys, tomllib

@@ -152,6 +152,15 @@ class MenuConfigTests(unittest.TestCase):
         custom_fb = parse_unixnu_toml(generate(("macos",), fallback_timeout=20))
         self.assertEqual(custom_fb["fallback_timeout"], 20)
 
+    def test_background_key(self):
+        doc = parse_unixnu_toml(generate(("macos",), background="\\\\EFI\\\\UniXNU\\\\background.bmp"))
+        self.assertEqual(doc["background"], "\\\\EFI\\\\UniXNU\\\\background.bmp")
+        doc = parse_unixnu_toml(generate(("macos",), title="T"))
+        self.assertIsNone(doc["background"])
+        for bad in ("", "  ", "line\nbreak", "中文.bmp"):
+            with self.assertRaises(ValueError):
+                generate(("macos",), background=bad)
+
     def test_debug_channel_on_and_off_in_place(self):
         for layout in LAYOUTS:
             with self.subTest(layout=layout):
