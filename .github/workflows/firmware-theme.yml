@@ -21,8 +21,8 @@ jobs:
         env:
           ERHAI_PULL_IMAGE: '1'
         run: |
-          mkdir -p inputs build
-          python3 tools/build firmware --esp --inputs inputs --output build
+          mkdir -p "${{ github.workspace }}/../inputs" "${{ github.workspace }}/../build"
+          python3 tools/build firmware --esp --inputs "${{ github.workspace }}/../inputs" --output "${{ github.workspace }}/../build"
 
       - name: Upload UniXNU.efi
         uses: actions/upload-artifact@v4
