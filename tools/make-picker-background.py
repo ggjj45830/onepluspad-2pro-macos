@@ -32,6 +32,8 @@ def cover_crop(img, w: int, h: int):
         crop_h = max(1, round(sw * h / w))
         y0 = (sh - crop_h) // 2
         box = (0, y0, sw, y0 + crop_h)
+    from PIL import Image  # local: cover_crop is only used for real conversions
+
     return img.crop(box).resize((w, h), Image.LANCZOS)
 
 
