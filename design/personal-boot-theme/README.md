@@ -1,14 +1,13 @@
 # Personal startup menu theme
 
-This branch is a personal visual-design experiment, separate from the upstream project. It does not change the bootloader, firmware, operating system, or any device configuration.
+A personal, standalone visual-design prototype; no firmware, bootloader, OS, or device settings are modified.
 
-Open `preview.html` in a normal browser to review the 7:5 screen layout. It includes a midnight blue/purple starfield, a plain black theme, and a local image picker (PNG/JPEG/WebP). The system selection and countdown are simulated only. The local image is never uploaded. No system is started.
+## Preview
 
-## Design requirements
+Open `preview.html` in a normal browser. The left-side menu has simulated choices, selected states and a countdown. Choose either of the two personal wallpaper designs, a starfield, plain black, or import your own local PNG/JPEG/WebP (20 MB max). The last choice and imported image can be retained in browser-local storage when supported. Restore defaults to the full-body asset without discarding the last custom image. Invalid imports leave the previous theme unchanged. No uploads or system actions are performed.
 
-- Keep the existing system choices, labels, selected state, and countdown behavior in the eventual visual treatment.
-- Use a wallpaper with a darkened central reading area; maintain legibility over both pale and dark artwork.
-- Offer black as a fallback and allow a user-selected background in the design.
-- Keep the theme work in this personal branch, independent of USB work; no upstream pull request.
+The two selected character wallpaper assets are in the user's privately delivered theme package rather than this public fork. Place the two files in `assets/mai-full.jpg` and `assets/mai-portrait.jpg`; the preview also works without them using a fallback background. Wallpaper is separate from the interactive menu; avoid baking the OS options into the background.
 
-Status: standalone visual prototype, not a device-ready system or firmware change. No device testing has been performed.
+## Acceptance
+
+20 mocked DOM state checks passed (theme selection, file validation, fallback, local persistence, OS selection and countdown). Actual browser and physical tablet boot-screen acceptance remain unverified. No upstream PR.
