@@ -28,6 +28,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: firmware-esp
+          if-no-files-found: error
           path: |
-            build/UniXNU.efi
-            build/Ext4Dxe.efi
+            ${{ github.workspace }}/../build/UniXNU.efi
+            ${{ github.workspace }}/../build/Ext4Dxe.efi
+            ${{ github.workspace }}/../build/erhai-esp.fd
