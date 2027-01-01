@@ -3,4 +3,8 @@
 /cache/
 __pycache__/
 *.pyc
-theme-assets/
+# theme-assets: keep clean PNGs + README in repo, keep heavy files local-only
+/theme-assets/*.bmp
+/theme-assets/bg-1.jpg
+/theme-assets/bg-2.png
+/device/esp/EFI/UniXNU/*.bmp
