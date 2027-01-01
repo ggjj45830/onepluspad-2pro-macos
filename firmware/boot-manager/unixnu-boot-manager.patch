@@ -91,7 +91,7 @@ index 4b1e737..65ec1d9 100644
      FreePool (Initrd);
    }
 diff --git a/package/UniXNUPkg/Library/UniXNULib/Config.c b/package/UniXNUPkg/Library/UniXNULib/Config.c
-index 59db487..6f19d9a 100644
+index 59db487..837c9c6 100644
 --- a/package/UniXNUPkg/Library/UniXNULib/Config.c
 +++ b/package/UniXNUPkg/Library/UniXNULib/Config.c
 @@ -20,6 +20,9 @@
@@ -221,7 +221,7 @@ index 59db487..6f19d9a 100644
    for (Index = 0; Index < Count; Index++) {
      if (!UniXNUFileExists (Handles[Index], UNIXNU_FALLBACK_LOADER)) {
        continue;
-@@ -1419,14 +1464,27 @@ ApplyRoot (
+@@ -1419,14 +1464,34 @@ ApplyRoot (
      Config->Console = UniXNUConsoleAuto;
    }
  
@@ -250,6 +250,13 @@ index 59db487..6f19d9a 100644
 +        ConfigError (Config, "[ui] lang '%a' is not en or zh", Lang);
 +      }
 +    }
++  }
++
++  {
++    CONST CHAR8  *Bg = TomlGetString (Ui, "background", "");
++    if (Bg[0] != 0) {
++      Config->Background = UniXNUAsciiToUnicode (Bg);
++    }
    }
  
    List = TomlGet (Root, "driver");
@@ -269,7 +276,7 @@ index 08f07b8..b56b407 100644
      //
      // Global (config + kits) first, then the entry's own, /chosen last.
 diff --git a/package/UniXNUPkg/Library/UniXNULib/Internal.h b/package/UniXNUPkg/Library/UniXNULib/Internal.h
-index e3a1220..284d915 100644
+index e3a1220..389cac5 100644
 --- a/package/UniXNUPkg/Library/UniXNULib/Internal.h
 +++ b/package/UniXNUPkg/Library/UniXNULib/Internal.h
 @@ -20,6 +20,7 @@
@@ -317,7 +324,15 @@ index e3a1220..284d915 100644
    //
    // Injection, after kits are merged in.
    //
-@@ -314,6 +320,113 @@ UniXNUConfigLoad (
+@@ -298,6 +304,7 @@ typedef struct {
+   //
+   EFI_HANDLE     Volume;           ///< Volume the config came from (NULL = built-in).
+   CHAR16         *SourceLabel;
++  CHAR16         *Background;      ///< [ui] background BMP path on Volume (NULL = none).
+   CHAR8          Error[160];       ///< First config/kit error, empty if none.
+   CHAR8          Notice[96];       ///< Note for the menu that is not an error, empty if none.
+   UINTN          KitsLoaded;
+@@ -314,6 +321,113 @@ UniXNUConfigLoad (
    OUT UNIXNU_CONFIG   *Config
    );
  
@@ -431,7 +446,7 @@ index e3a1220..284d915 100644
  // ---------------------------------------------------------------------------
  // Volumes and files (Volume.c)
  // ---------------------------------------------------------------------------
-@@ -617,6 +730,66 @@ UniXNUUiOcLikeDrawStatus (
+@@ -617,6 +731,66 @@ UniXNUUiOcLikeDrawStatus (
    IN CONST CHAR16   *Text
    );
  
@@ -498,7 +513,7 @@ index e3a1220..284d915 100644
  VOID
  UniXNULogoRender (
    OUT EFI_GRAPHICS_OUTPUT_BLT_PIXEL  *Buffer,
-@@ -628,22 +801,28 @@ UniXNULogoRender (
+@@ -628,22 +802,28 @@ UniXNULogoRender (
  // Menu (Menu.c)
  // ---------------------------------------------------------------------------
  
@@ -533,7 +548,7 @@ index e3a1220..284d915 100644
  **/
  VOID
  UniXNUMenuRunTools (
-@@ -654,16 +833,17 @@ UniXNUMenuRunTools (
+@@ -654,16 +834,17 @@ UniXNUMenuRunTools (
  /**
    Ask the user to confirm an entry that has a `confirm` text. Without choices only the Enter key (the power key on a device with
    hardware keys) confirms and any other key cancels. With choices, Up/Down step through them and a final Cancel (selected first),

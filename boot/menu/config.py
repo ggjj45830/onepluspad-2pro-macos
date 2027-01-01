@@ -105,6 +105,7 @@ def generate_unixnu_toml(
     default: str | None = None,
     timeout: int | None = None,
     fallback_timeout: int | None = None,
+    background: str | None = None,
     macos: MacosEntry | None = None,
     linux: LinuxEntry | None = None,
 ) -> str:
@@ -128,6 +129,11 @@ def generate_unixnu_toml(
             raise ValueError("fallback_timeout must be an integer >= 1")
         chosen_fallback_timeout = fallback_timeout
 
+    if background is not None:
+        if not isinstance(background, str) or not background.strip():
+            raise ValueError("background must be a non-empty string when given")
+        _toml_quote(background, 'ui.background')  # validates printable ASCII
+
     macos_spec = macos or MacosEntry()
     linux_spec = linux or LinuxEntry()
 
@@ -146,6 +152,8 @@ def generate_unixnu_toml(
         'console = "graphics"',
         'layout = "auto"',
     ]
+    if background is not None:
+        lines.append(f"background = {_toml_quote(background, 'ui.background')}")
 
     if "linux" in installed:
         lines.extend([
@@ -226,6 +234,7 @@ def parse_unixnu_toml(text: str) -> dict:
         "timeout": int(boot.get("timeout", DEFAULT_MULTI_TIMEOUT)),
         "fallback_timeout": int(boot.get("fallback_timeout", DEFAULT_FALLBACK_TIMEOUT)),
         "title": (doc.get("ui") or {}).get("title", "UniXNU"),
+        "background": (doc.get("ui") or {}).get("background"),
         "systems": systems,
         "entries": entries,
     }
