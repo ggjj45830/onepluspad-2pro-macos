@@ -26,3 +26,36 @@
 - [ ] `off` 或删除 BMP 后回退纯黑背景
 - [ ] 故意放一个损坏 BMP：启动菜单回退纯黑，三系统正常启动
 - [ ] 确认 `hid=1`、USB 相关启动项与背景功能互不影响
+
+## 电脑路线：把主题固件写进平板 ESP（唯一可行的部署方式）
+
+为什么平板自己不行（2027-01-02 实测，macOS 27.3.1 / 项目 1.3.0）：
+
+- macOS 侧 UFS 驱动（NativeUfs）只把 `macos` 系统的存储发布成合成 APFS 盘；
+  `diskutil`/`ioreg` 里只有 `disk2s1`(ISC)、`disk2s2`(APFS)，`macos_esp` 不是块设备，
+  所以不能 `dd`、不能挂载、`mount -t msdos` 也找不到它。
+- 机内「安装与更新」的 RAM 安装环境只会用官方 release 的文件重建 `UniXNU.efi`，
+  不接受本地自制固件；项目文档也写明「安装从源码构建的版本 / 预置额外文件」要
+  `fastboot boot` + 电脑串口（docs/BUILD.md 电脑路线）。
+
+可行的做法：用一台电脑（Linux / macOS / Windows 的 WSL2 Ubuntu，带 platform-tools
+和 python3 ≥ 3.10）通过 USB-C 接平板，跑 `device/host-deploy-esp.py`：
+
+1. 平板进入 fastboot：`sudo boot-switch next fastboot`（或在启动菜单选 Fastboot）。
+2. 电脑上：
+   ```sh
+   python3 device/host-deploy-esp.py --serial <平板序列号> \
+       --installer-image installer.img \
+       --uni-xnu /path/UniXNU.efi \
+       --bmp /path/background-1.bmp --background 1 --apply
+   ```
+   - `installer.img` 用同版本（1.3.0）官方 release 的附件；它只在内存里跑，本身不写盘。
+   - 脚本先挂载 `macos_esp`，把现有 `UniXNU.efi` 备份成 `UniXNU.prev.efi`（板级 UEFI
+     加载失败时会自动回退到它）、`unixnu.toml` 备份成 `unixnu.toml.bak`；
+   - 上传都走 `.NEW` 临时名 + SHA-256 核对后再改名；最后 `sync; umount; reboot`。
+   - 不加 `--apply` 只打印计划；之后再切第 2 张图只要 `--uni-xnu - --bmp .../background-2.bmp --background 2`。
+   - 想回纯黑：`--background off`；放坏图（先备份再换）会自动回退纯黑，不影响三系统启动。
+
+写完后 ESP 上的文件：`EFI/UniXNU/UniXNU.efi`（主题固件）、`background.bmp`、
+`unixnu.toml` 的 `[ui] background = "\\EFI\\UniXNU\\background.bmp"`，另有
+`UniXNU.prev.efi` 与 `unixnu.toml.bak` 两个备份。
