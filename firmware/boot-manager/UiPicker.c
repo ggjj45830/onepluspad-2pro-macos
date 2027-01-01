@@ -46,7 +46,8 @@ STATIC VOID Flush (UINTN X, UINTN Y, UINTN W, UINTN H)
     W = mLay.w - X;
   if (H > mLay.h - Y)
     H = mLay.h - Y;
-  mGop->Blt (mGop, mCv, EfiBltBufferToVideo, X, Y, X, Y, W, H, mLay.w * sizeof (pcv_u32));
+  mGop->Blt (mGop, (EFI_GRAPHICS_OUTPUT_BLT_PIXEL *)mCv, EfiBltBufferToVideo, X, Y, X, Y, W, H,
+             mLay.w * sizeof (pcv_u32));
 }
 
 // Put the background back under a rectangle of the composed frame.
