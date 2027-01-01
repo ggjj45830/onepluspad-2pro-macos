@@ -2,6 +2,10 @@ name: firmware-theme
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - theme/picker-background
+      - theme/picker-background-1.3
 
 permissions:
   contents: read
@@ -24,12 +28,18 @@ jobs:
           mkdir -p "${{ github.workspace }}/../inputs" "${{ github.workspace }}/../build"
           python3 tools/build firmware --esp --inputs "${{ github.workspace }}/../inputs" --output "${{ github.workspace }}/../build"
 
+      - name: Stage artifacts into workspace
+        run: |
+          mkdir -p dist
+          cp ../build/UniXNU.efi ../build/Ext4Dxe.efi ../build/erhai-esp.fd dist/
+          sha256sum dist/*
+
       - name: Upload UniXNU.efi
         uses: actions/upload-artifact@v4
         with:
           name: firmware-esp
           if-no-files-found: error
           path: |
-            ${{ github.workspace }}/../build/UniXNU.efi
-            ${{ github.workspace }}/../build/Ext4Dxe.efi
-            ${{ github.workspace }}/../build/erhai-esp.fd
+            dist/UniXNU.efi
+            dist/Ext4Dxe.efi
+            dist/erhai-esp.fd
